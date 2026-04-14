@@ -1,0 +1,24 @@
+# .gitignore
+
+# NEVER commit these
+.env                    # contains real credentials
+*.pyc
+__pycache__/
+
+# dbt compiled artifacts (generated, not source)
+dbt/target/
+dbt/dbt_packages/
+dbt/.user.yml
+dbt/logs/
+
+# Airflow local artifacts
+airflow/logs/
+airflow/plugins/
+
+# macOS
+.DS_Store
+
+# Python
+.venv/
+*.egg-info/
+dist/

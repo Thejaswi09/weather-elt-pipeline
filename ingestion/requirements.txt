@@ -1,0 +1,12 @@
+# ingestion/requirements.txt
+#
+# These are the Python packages the ingestion script needs.
+# They're installed inside the Docker containers via the docker-compose.yml
+# `pip install` commands.
+#
+# In a production setup, you'd build a custom Docker image with these
+# pre-installed (faster startup) rather than installing at runtime.
+
+requests==2.31.0        # HTTP client for calling the Open-Meteo API
+psycopg2-binary==2.9.9  # PostgreSQL driver for Python
+                        # "binary" variant = no need to compile C code

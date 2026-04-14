@@ -1,0 +1,44 @@
+# dbt/models/staging/sources.yml
+#
+# WHY THIS FILE IS REQUIRED:
+# In stg_weather.sql we write: {{ source('raw', 'weather_raw') }}
+# dbt needs this file to know WHAT 'raw' means — which database schema,
+# which table. Without it, dbt throws: "Source 'raw.weather_raw' not found"
+#
+# This file also lets dbt:
+#   - Show raw tables in the lineage graph
+#   - Run source freshness checks (dbt source freshness)
+#   - Warn you if the raw table doesn't exist before running models
+
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: "Raw landing zone written by the Python ingestion script"
+    tables:
+      - name: weather_raw
+        description: "Hourly weather readings from Open-Meteo API. One row per city per hour."
+        columns:
+          - name: id
+            description: "Auto-incremented primary key"
+          - name: city
+            description: "City name"
+          - name: latitude
+            description: "City latitude"
+          - name: longitude
+            description: "City longitude"
+          - name: timestamp_utc
+            description: "Hour of this weather reading in UTC"
+          - name: temperature_c
+            description: "Temperature in Celsius"
+          - name: humidity_pct
+            description: "Relative humidity percent"
+          - name: windspeed_kmh
+            description: "Wind speed in km/h"
+          - name: precipitation_mm
+            description: "Precipitation in mm"
+          - name: weathercode
+            description: "WMO weather interpretation code"
+          - name: ingested_at
+            description: "Timestamp when this row was inserted"

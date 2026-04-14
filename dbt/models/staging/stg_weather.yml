@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: stg_weather
+    description: "Cleaned, typed hourly weather data. One row per city per hour."
+    columns:
+      - name: id
+        tests: [not_null, unique]
+      - name: city
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Austin', 'New York', 'Chicago', 'Los Angeles', 'Seattle']
+      - name: timestamp_utc
+        tests: [not_null]
+      - name: temperature_c
+        tests: [not_null]
+      - name: weather_condition
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Clear Sky','Partly Cloudy','Fog','Drizzle','Rain','Snow','Rain Showers','Thunderstorm','Unknown']
+      - name: date_day
+        tests: [not_null]
+      - name: ingested_at
+        tests: [not_null]

@@ -1,0 +1,108 @@
+version: '3.8'
+
+volumes:
+  postgres_data:
+  airflow_logs:
+
+networks:
+  pipeline_net:
+    driver: bridge
+
+x-airflow-common: &airflow-common
+  image: apache/airflow:2.8.1-python3.11
+  environment:
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://pipeline_user:pipeline_pass@postgres:5432/airflow_db
+    AIRFLOW__CORE__FERNET_KEY: ZmDfcTF7_60GrrY167zsiPd67pEvs0aGOv2oasOM1Pg=
+    AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
+    AIRFLOW__WEBSERVER__SECRET_KEY: mysecretkey123
+    AIRFLOW__SCHEDULER__DAG_DIR_LIST_INTERVAL: '10'
+    WAREHOUSE_HOST: postgres
+    WAREHOUSE_PORT: '5432'
+    WAREHOUSE_DB: warehouse
+    WAREHOUSE_USER: pipeline_user
+    WAREHOUSE_PASSWORD: pipeline_pass
+  volumes:
+    - ./airflow/dags:/opt/airflow/dags
+    - airflow_logs:/opt/airflow/logs
+    - ./ingestion:/opt/ingestion
+    - ./dbt:/opt/dbt
+  networks:
+    - pipeline_net
+
+services:
+
+  postgres:
+    image: postgres:15
+    container_name: weather_postgres
+    environment:
+      POSTGRES_USER: pipeline_user
+      POSTGRES_PASSWORD: pipeline_pass
+      POSTGRES_DB: warehouse
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "5433:5432"
+    networks:
+      - pipeline_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pipeline_user -d warehouse"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  airflow-init:
+    <<: *airflow-common
+    container_name: airflow_init
+    entrypoint: /bin/bash
+    command:
+      - -c
+      - |
+        pip install --quiet --no-cache-dir dbt-postgres==1.7.4 requests==2.31.0 psycopg2-binary==2.9.9
+        airflow db migrate
+        airflow users create --username admin --password admin --firstname Admin --lastname User --role Admin --email admin@example.com || true
+        echo "=== Airflow init complete ==="
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  airflow-webserver:
+    <<: *airflow-common
+    container_name: airflow_webserver
+    command:
+      - bash
+      - -c
+      - |
+        pip install --quiet --no-cache-dir dbt-postgres==1.7.4 requests==2.31.0 psycopg2-binary==2.9.9
+        airflow webserver
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      airflow-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    restart: unless-stopped
+
+  airflow-scheduler:
+    <<: *airflow-common
+    container_name: airflow_scheduler
+    command:
+      - bash
+      - -c
+      - |
+        pip install --quiet --no-cache-dir dbt-postgres==1.7.4 requests==2.31.0 psycopg2-binary==2.9.9
+        airflow scheduler
+    depends_on:
+      postgres:
+        condition: service_healthy
+      airflow-init:
+        condition: service_completed_successfully
+    restart: unless-stopped

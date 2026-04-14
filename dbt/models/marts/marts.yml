@@ -1,0 +1,31 @@
+version: 2
+
+models:
+  - name: weather_daily
+    description: "Daily weather summary per city. One row per (city, date)."
+    columns:
+      - name: daily_id
+        tests: [not_null, unique]
+      - name: city
+        tests: [not_null]
+      - name: date_day
+        tests: [not_null]
+      - name: avg_temp_c
+        tests: [not_null]
+      - name: dominant_condition
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Clear Sky','Partly Cloudy','Fog','Drizzle','Rain','Snow','Rain Showers','Thunderstorm','Unknown']
+
+  - name: weather_summary
+    description: "City-level stats across all days. One row per city."
+    columns:
+      - name: city
+        tests: [not_null, unique]
+      - name: total_days
+        tests: [not_null]
+      - name: overall_avg_temp_c
+        tests: [not_null]
+      - name: temp_rank
+        tests: [not_null, unique]
