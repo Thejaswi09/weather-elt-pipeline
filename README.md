@@ -3,11 +3,11 @@
 End-to-end data engineering project using Python, Airflow, dbt, and PostgreSQL.
 
 ## Stack
-- **Python** — extracts weather data from Open-Meteo API (free, no key needed)
-- **PostgreSQL** — local data warehouse (raw + staging + marts schemas)
-- **dbt** — SQL transformations + data quality tests
-- **Airflow** — orchestration and scheduling
-- **Docker Compose** — runs everything locally
+- **Python** - extracts weather data from Open-Meteo API (free, no key needed)
+- **PostgreSQL** - local data warehouse (raw + staging + marts schemas)
+- **dbt** - SQL transformations + data quality tests
+- **Airflow** - orchestration and scheduling
+- **Docker Compose** - runs everything locally
 
 ## Architecture
 
@@ -36,7 +36,7 @@ Airflow DAG  (schedules everything @daily)
 ### Step 1 — Prerequisites
 Install Docker Desktop: https://www.docker.com/products/docker-desktop
 
-### Step 2 — Setup
+### Step 2 — Setup 
 ```bash
 unzip weather-elt-pipeline.zip
 cd weather-elt-pipeline
